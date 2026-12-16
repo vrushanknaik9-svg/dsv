@@ -1,0 +1,206 @@
+1. Decision Tree
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+df = pd.read_csv("student_exam_data.csv")
+df["Pass/Fail"] = df["Pass/Fail"].map({0: "Fail", 1: "Pass"})
+X = df[["Study Hours", "Previous Exam Score"]]
+y = df["Pass/Fail"]
+X_train, X_test, y_train, y_test = train_test_split(
+ X, y, test_size=0.3, random_state=42
+)
+model = DecisionTreeClassifier(max_depth=2, random_state=42)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+cm = confusion_matrix(y_test, y_pred)
+print("Confusion Matrix:")
+print(cm)
+plt.figure(figsize=(7, 5))
+sns.heatmap(
+ cm, annot=True, fmt="d", cmap="Blues",
+ xticklabels=model.classes_,
+ yticklabels=model.classes_
+)
+plt.title("Confusion Matrix - Student Exam Performance")
+plt.xlabel("Predicted Result")
+plt.ylabel("Actual Result")
+plt.tight_layout()
+plt.show()
+print("Classification Report:")
+print(classification_report(y_test, y_pred))
+new_student = pd.DataFrame({
+ "Study Hours": [5],
+ "Previous Exam Score": [80]
+})
+print("New Student Details:")
+print(new_student)
+print("New Student Result:", model.predict(new_student)[0])
+plt.figure(figsize=(12, 8))
+plot_tree(
+ model,
+ feature_names=list(X.columns),
+ class_names=list(model.classes_),
+ filled=True,
+ rounded=True
+)
+plt.title("Decision Tree - Student Pass or Fail")
+plt.show()
+
+
+
+
+
+
+
+
+
+
+2. K-Means
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.cluster import KMeans
+df = pd.read_csv("Mall_Customers.csv")
+X = df[["Annual Income (k$)", "Spending Score (1-100)"]]
+kmeans = KMeans(n_clusters=5, random_state=42, n_init=10)
+df["Cluster"] = kmeans.fit_predict(X)
+plt.figure(figsize=(10, 6))
+sns.scatterplot(
+ x="Annual Income (k$)",
+ y="Spending Score (1-100)",
+ hue="Cluster",
+ palette="Set1",
+ data=df,
+ s=100
+)
+centers = kmeans.cluster_centers_
+plt.scatter(
+ centers[:, 0],
+ centers[:, 1],
+ s=250,
+ c="black",
+ marker="X",
+ label="Centroids"
+)
+plt.title("Customer Segmentation using K-Means")
+plt.xlabel("Annual Income (k$)")
+plt.ylabel("Spending Score (1-100)")
+plt.legend()
+plt.show()
+
+
+
+
+
+
+
+
+
+3.Logistic Regression
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+iris = load_iris()
+X, y = iris.data, iris.target
+names = iris.target_names
+print("Feature names:", iris.feature_names)
+print("Target names:", names)
+print("Dataset shape:", X.shape)
+X_train, X_test, y_train, y_test = train_test_split(
+ X, y, test_size=0.2, random_state=42
+)
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Classification Report:")
+print(classification_report(y_test, y_pred, target_names=names))
+cm = confusion_matrix(y_test, y_pred)
+print("Confusion Matrix:")
+print(cm)
+print(
+ "Predicted flower species:",
+ names[model.predict([[5.1, 3.5, 1.4, 0.2]])[0]]
+)
+plt.figure(figsize=(7, 5))
+sns.heatmap(
+ cm,
+ annot=True,
+ fmt="d",
+ cmap="Blues",
+ xticklabels=names,
+ yticklabels=names
+)
+plt.title("Confusion Matrix - Logistic Regression")
+plt.xlabel("Predicted species")
+plt.ylabel("Actual species")
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+
+
+
+4. Linear Regression
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+df = pd.read_csv("HousingData.csv")
+df.columns = df.columns.str.upper()
+df = df.dropna(subset=["RM", "MEDV"])
+X = df[["RM"]]
+y = df["MEDV"]
+X_train, X_test, y_train, y_test = train_test_split(
+ X, y, test_size=0.2, random_state=42
+)
+model = LinearRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+b0, b1 = model.intercept_, model.coef_[0]
+print("MODEL PARAMETERS")
+print(f"Intercept (β0): {b0:.4f}")
+print(f"Coefficient (β1 - RM): {b1:.4f}")
+print("\nFINAL REGRESSION EQUATION")
+print(f"MEDV = {b0:.4f} + ({b1:.4f} × RM)")
+# Example prediction
+rm, actual = 6.416, 23.6
+pred = model.predict(pd.DataFrame({"RM": [rm]}))[0]
+print("\nEXAMPLE PREDICTION")
+print(f"Given X (RM): {rm:.4f} rooms")
+print(f"Predicted Y (MEDV): ${pred * 1000:,.2f} ({pred:.4f})")
+print(f"Actual Y (MEDV): ${actual * 1000:,.2f} ({actual:.4f})")
+print("\nPERFORMANCE METRICS")
+print(f"MAE: {mean_absolute_error(y_test, y_pred):.4f}")
+print(f"RMSE: {np.sqrt(mean_squared_error(y_test, y_pred)):.4f}")
+print(f"R²: {r2_score(y_test, y_pred):.4f}")
+# Plot actual vs fitted line
+plt.figure(figsize=(8, 6))
+plt.scatter(X_test, y_test, label="Actual Test Points")
+line = pd.DataFrame({
+ "RM": np.linspace(X["RM"].min(), X["RM"].max(), 100)
+})
+plt.plot(
+ line["RM"],
+ model.predict(line),
+ color="red",
+ label="Regression Line"
+)
+plt.title("Simple Linear Regression: Actual vs Predicted")
+plt.xlabel("Single Feature (RM - Avg Rooms)")
+plt.ylabel("House Price (MEDV in $1,000s)")
+plt.legend()
+plt.show()
